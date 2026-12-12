@@ -46,5 +46,8 @@ Gaps, most important first:
 **Built:** <what you have now>
 **Learned:**
 - What a virtual environment is and why `uv run` instead of `py`:
+    a virtual environment is a container where we have our desired programs/packages and specific versions for them, and can be given to other people and they will be using the same exact setup as us.
 - Why the key lives in .env and how it reaches the code:
-- Why the `openai` package can talk to Ollama
+    because its dangerous to have the key as a string literal in the code, someone could take it and run up your credits or something. it reaches the code through load_dotenv() and os.getenv().
+- Why the `openai` package can talk to Ollama:
+    because the way openai packages up the http request to send to the model is the same way that the model accepts its requests so it makes it easy to talk to the model this way.
