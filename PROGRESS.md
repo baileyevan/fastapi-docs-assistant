@@ -42,4 +42,9 @@ Gaps, most important first:
 6. Details: request/response fields, tokens, cosine, why chunk
 
 ## Log
-<!-- One entry per stage: date, what I built, what I learned in my own words, open questions -->
+### Stage 0 — 2026-12-12
+**Built:** <what you have now>
+**Learned:**
+- What a virtual environment is and why `uv run` instead of `py`:
+- Why the key lives in .env and how it reaches the code:
+- Why the `openai` package can talk to Ollama
