@@ -43,7 +43,7 @@ Gaps, most important first:
 
 ## Log
 ### Stage 0 — 2026-12-12
-**Built:** <what you have now>
+**Built:** A basic repo setup using uv, anthropic sdk, using a local ollama model and enviromental variable.
 **Learned:**
 - What a virtual environment is and why `uv run` instead of `py`:
     a virtual environment is a container where we have our desired programs/packages and specific versions for them, and can be given to other people and they will be using the same exact setup as us.
@@ -51,3 +51,25 @@ Gaps, most important first:
     because its dangerous to have the key as a string literal in the code, someone could take it and run up your credits or something. it reaches the code through load_dotenv() and os.getenv().
 - Why the `openai` package can talk to Ollama:
     because the way openai packages up the http request to send to the model is the same way that the model accepts its requests so it makes it easy to talk to the model this way.
+
+### Stage 1 — 2026-12-12
+**Built:** We built a basic chat loop that calls qwen3:8b and offers a basic chat that will keep injecting the previous messages into the context. 
+**Learned:**
+- Why the API is stateless and who holds the conversation:
+    The server keeps nothing between requests, and each call stands alone. Our program is the thing that's keeping the conversation and feeding it back to the agent. 
+    
+- What `finish_reason: length` / `stop_reason: max_tokens` and why your checking it for:
+    Finish reason length means that it ran out of tokens, and stop reason max tokens also means that it ran out of tokens. stop / end_turn means it finished on its own, though. so a cut-off reply is never treated as a complete answer.
+    
+- Why token counts differ between models:
+    Token counts differ between models because some of them use different template stylings to wrap around the messages. Also, sometimes the tokenization is different between models, and they count them differently. 
+    
+- Why long conversations cost quadratically more:
+    Because with every next conversation or message that you send, you're sending everything prior to that one too, so over time, you just keep adding more and more 1+2+…+n ≈ n²/2. 
+    
+- Why `qwen3` gave blank replies:
+    Because the planning/reasoning counted towards the output tokens, when we set the output tokens too low, it used all the tokens and never actually set any for the output that the user could see. 
+    
+- Why "what did you just tell me?" could look right without real memory:
+    It inferred an answer from our questions, gave a confident guess that happened to be right, not memory. The lesson is that a plausible answer doesn't prove the model had the information. 
+    
