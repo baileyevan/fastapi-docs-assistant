@@ -73,3 +73,24 @@ Gaps, most important first:
 - Why "what did you just tell me?" could look right without real memory:
     It inferred an answer from our questions, gave a confident guess that happened to be right, not memory. The lesson is that a plausible answer doesn't prove the model had the information. 
     
+
+### Stage 2 — 2026-12-12
+**Built:** Load in documents, chunk the documents, embed the documents, and then search. 134 files → 1,866 chunks → (1866, 384) embeddings → top-5 cosine search.
+**Learned:**
+- What an embedding is and what the shape (1866, 384) means:
+    An embedding is the number equivalence of text, essentially. It's also a vector of text. The shape means one row per chunk and 384 numbers per chunk.  
+- Why cosine similarity is just a dot product after normalizing, and why we checked it against the textbook formula:
+    the denominator becomes 1 × 1, so cosine is just the dot product, and one matrix multiply scores every chunk at once. the fast version is a shortcut, and a bug in it would still give believable scores, so we compared it with the formula we trust. 
+    
+- Why chunk size is a tradeoff, and what truncation at 256 tokens does to search:
+    Chunk size is a tradeoff because you may end up truncating some of the information depending on the chunk size. Anything past 256 tokens is never embedded, so search can't find it. 
+    Too big: a chunk mixes topics, so it matches nothing sharply.
+    Too small: a chunk loses its context.
+- Why the `"references"` typo and the undefined `missed_includes` didn't crash, and what caught them:
+    missed_includes never ran the line, so it couldn't have crashed. The other was caught by predicting the file count. this skip filter never found anything and went on to the next step.
+- Why we expanded the `{* ... *}` include markers, and why only once per page:
+     If the mark said to include a document and then use these marks, then it would cut off the code. There would be nothing there, and it would be useless for search. We needed to include the marks so that it would include the code and actually be useful. Because some documents, like the tutorial, had a bunch of markers for including the same file over and over, it would make a bunch of the same embeddings, adding more weight to them. 
+- Why "Path Operation Configuration" and the one-line "About" chunk ranked #1 without being the best answer:
+    Because there actually was no answer in the about, and for the path operation configuration, it shared words ("path", "declare") with the question, which isn't the same as answering it.. The about was a short response, and every word matched the topic, so nothing diluted the vector. 
+- What a vector database adds on top of what we built:
+    The ability to search faster. Storage that last no hand-rolled .npy and JSON files to keep in step. Filters, for example, only search tutorial. 
