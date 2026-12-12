@@ -1,0 +1,21 @@
+[project]
+name = "teach-me"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Bailey Reese", email = "baileyreese123@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.20.0",
+    "openai>=3.68.0",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+teach-me = "teach_me:main"
+
+[build-system]
+requires = ["uv_build>=0.13.13,<0.14.0"]
+build-backend = "uv_build"
