@@ -112,3 +112,27 @@ Gaps, most important first:
     qwen3 8B learned FastAPI and Kubernetes in training, so it pulls hard toward answering, and it follows "don't do X" rules weakly. Each rule shifted it in a direction I didn't predict: the first fix gave answer + refusal (mixed), "never mix" made it drop the refusal and keep the answer, and the header answer lost its per-sentence citations. Moving a reminder to the end of the prompt (recency) helped most: the invented steps disappeared. But I judged each change by eye on 3 questions and changed two things at once, so I couldn't tell what helped. Stage 4: a fixed set of ~30 questions, scored the same way every time, one change at a time, so "did it help?" gets a number.
 - Why the curly apostrophe broke refusal detection, and the proper fix (Stage 5):
     Models often write ’ (curly) instead of ' (straight). To Python they're different characters, so "don't" in text is False when the model wrote don’t, and a real refusal counts as refused: False. The patch is normalizing ’ to ' before matching. The proper fix is structured output: make the model return JSON like {"refused": true, "answer": ...}, validated with Pydantic, so code reads a field instead of searching free text for a phrase.
+
+### Stage 4 — 2026-12-13
+**Built:** A fixed eval set of 32 questions (28 answerable, 4 that should be refused), recall@k to score retrieval, and a second model (Haiku) that grades whether each answer is supported by its sources, cached on disk. Results are in `evals/RESULTS.md`.
+**Learned:**
+- Why gold is labeled by doc path, not chunk id:
+    because a useful piece of information could be split in half and put in two chunks. having the document gives the full answer. chunk ids also change whenever we change how we chunk.
+- What recall@k measures, and why refusal questions are left out of it:
+    it measures how often we hit the gold doc in the top 1, 3, 5 sources. refusal questions have no gold doc, so there's nothing to hit, and counting them would score misses that aren't real misses.
+- Why retrieval and generation are scored separately (use q01 as the example):
+    because both need to work for an answer to pass. with q01 both failed: it didn't retrieve the gold doc, and then it generated from memory instead of refusing. scoring them apart tells you which one to fix.
+- What the grader judges, and what it doesn't (sources vs truth):
+    the grader judges if the answer is supported by the sources the model was given, not whether it's true. a correct fact from memory still gets UNSUPPORTED (q28, q29).
+- Why the grades are cached, and why the cache key is a hash of the whole prompt:
+    every Haiku call costs money, and re-running the same answer shouldn't. the key hashes the model + full prompt, so if anything changes (answer, sources, grader prompt) it's a new key and a fresh grade, never a stale one.
+- Why `content[0]` broke with Haiku 5.5, and the fix:
+    Haiku 5.5 thinks by default, so the reply is a list of blocks: thinking first, then text. content[0] was the thinking block. fix: pick the block whose .type is "text".
+- Why one run isn't enough (what happened between runs at temperature 0):
+    even at temperature 0, qwen3 reworded 15 answers between runs and the score moved 18 -> 16 with no code change. so a difference of about ±2 is noise.
+- Experiment 1, the partial-answer prompt: what changed, what flipped, why you reverted it:
+    the prompt let the model answer the part the sources cover and say what's missing. answerable stayed in the noise (17/28), refusal dropped to 3/4 (q03 answered instead of refusing). 5 fixed, 4 newly broken by falsely saying "the sources don't show X". reverted: no real gain, plus a refusal regression.
+- Why the total pass rate can lie (churn, and q01's fake pass):
+    the same total can hide 5 fixes and 4 new breaks. q01 "passed" with a hedged non-answer that still had the wrong claim. compare which questions flipped and read the answers.
+- What you'd try next, and which number should move:
+    tell qwen3 to copy code exactly from the sources. q05, q13, q28 should flip and answerable should go above 18.

@@ -1,0 +1,32 @@
+{"id": "q01", "question": "How do I declare a query parameter?", "gold": ["tutorial/query-params.md"]}
+{"id": "q02", "question": "How do I build a Docker image for a FastAPI app?", "gold": ["deployment/docker.md"]}
+{"id": "q03", "question": "How do I deploy FastAPI to Kubernetes step by step?", "gold": []}
+{"id": "q04", "question": "How do I declare a path parameter with a type, like an integer item ID?", "gold": ["tutorial/path-params.md"]}
+{"id": "q05", "question": "How do I limit a query parameter string to a maximum length?", "gold": ["tutorial/query-params-str-validations.md"]}
+{"id": "q06", "question": "How do I make an endpoint return status code 201 instead of 200?", "gold": ["tutorial/response-status-code.md"]}
+{"id": "q07", "question": "How do I allow my frontend on another origin to call my API (CORS)?", "gold": ["tutorial/cors.md"]}
+{"id": "q08", "question": "How do I accept a file upload in an endpoint?", "gold": ["tutorial/request-files.md"]}
+{"id": "q09", "question": "How do I run a task after the response has been sent?", "gold": ["tutorial/background-tasks.md"]}
+{"id": "q10", "question": "How do I return a 404 error when an item isn't found?", "gold": ["tutorial/handling-errors.md"]}
+{"id": "q11", "question": "How do I serve static files like images and CSS?", "gold": ["tutorial/static-files.md"]}
+{"id": "q12", "question": "How do I write tests for my FastAPI app?", "gold": ["tutorial/testing.md"]}
+{"id": "q13", "question": "How do I read a request header such as User-Agent?", "gold": ["tutorial/header-params.md"]}
+{"id": "q14", "question": "How do I run code once when the app starts up and once when it shuts down?", "gold": ["advanced/lifespan.md"]}
+{"id": "q15", "question": "How do I create a WebSocket endpoint?", "gold": ["advanced/websockets.md"]}
+{"id": "q16", "question": "How do I set a cookie in the response?", "gold": ["advanced/response-cookies.md"]}
+{"id": "q17", "question": "How do I split a large app into multiple files with routers?", "gold": ["tutorial/bigger-applications.md"]}
+{"id": "q18", "question": "How do I make sure a user's password is not included in the response data?", "gold": ["tutorial/response-model.md"]}
+{"id": "q19", "question": "How do I receive form fields instead of JSON?", "gold": ["tutorial/request-forms.md"]}
+{"id": "q20", "question": "How do I load settings from environment variables?", "gold": ["advanced/settings.md"]}
+{"id": "q21", "question": "How do I replace a dependency with a fake one during tests?", "gold": ["advanced/testing-dependencies.md"]}
+{"id": "q22", "question": "How do I add middleware that measures how long each request takes?", "gold": ["tutorial/middleware.md"]}
+{"id": "q23", "question": "How do I run FastAPI with multiple worker processes?", "gold": ["deployment/server-workers.md"]}
+{"id": "q24", "question": "How do I return HTML instead of JSON?", "gold": ["advanced/custom-response.md"]}
+{"id": "q25", "question": "Which libraries can I use to add GraphQL to FastAPI?", "gold": ["how-to/graphql.md"]}
+{"id": "q26", "question": "How do I require a path parameter to be at least 1 and a query parameter to be at most 50 characters?", "gold": ["tutorial/path-params-numeric-validations.md", "tutorial/query-params-str-validations.md"]}
+{"id": "q27", "question": "How do I give each request a database session that gets closed after the request finishes?", "gold": ["tutorial/sql-databases.md", "tutorial/dependencies/dependencies-with-yield.md"]}
+{"id": "q28", "question": "How do I add both a custom header and a cookie to the same response?", "gold": ["advanced/response-headers.md", "advanced/response-cookies.md"]}
+{"id": "q29", "question": "How do I protect an endpoint so only users with a valid JWT token can call it?", "gold": ["tutorial/security/oauth2-jwt.md", "tutorial/security/get-current-user.md"]}
+{"id": "q30", "question": "How do I connect FastAPI to MongoDB using the Motor driver?", "gold": []}
+{"id": "q31", "question": "How do I deploy FastAPI on AWS Lambda?", "gold": []}
+{"id": "q32", "question": "How do I configure an SMTP server to send emails from a background task?", "gold": []}
