@@ -136,3 +136,25 @@ Gaps, most important first:
     the same total can hide 5 fixes and 4 new breaks. q01 "passed" with a hedged non-answer that still had the wrong claim. compare which questions flipped and read the answers.
 - What you'd try next, and which number should move:
     tell qwen3 to copy code exactly from the sources. q05, q13, q28 should flip and answerable should go above 18.
+
+### Stage 5 — 2026-12-16
+**Built:** Structured answers: the model returns `RagAnswer` JSON (`refused` + claims with source numbers), checked by Pydantic validators, retried up to 3 times. Then an agent: qwen3 gets a `search_docs` tool, writes its own search queries (up to 4 steps), then gives a constrained JSON answer. Evals run it with `--agent`.
+**Learned:**
+- Why structured output instead of searching free text, and what lax mode did to `"yes"` and `"2"`:
+    because reading a field is better than guessing from wording. "yes" = true and "2" = 2
+- Field validator vs model validator, and why the source range check needs `context`:
+    Field validator = one field alone (sources in range). Model validator = fields compared to each other (refused vs claims), runs after all fields are valid. The range needs context because the number of sources changes per call, so it's passed in at validation time instead of written into the class.
+- Who reads the validation error messages, and why their wording matters:
+    the model reads the validation error we send to it. if the wording isnt specific enough the model will have no idea what it did wrong, whereas if we are very specific as to why the error occured, the fix is simple.
+- What retries can fix, what they can't (the `n_sources: 1` run), and how pressure from a validator can push a model to lie:
+    retries can fix a wrong source, number or refused: true with claims but it can't fix a rule that is impossible to meet. a model might feel pressured to change the cite if it feels it has a actual claim coming from a cite that is not in the claims. for instance changing cite[3] to cite[1].
+- What constrained decoding (`response_format`) guarantees, and what it can't express:
+    Ollama blocks any token that would break the schema, so the output is always valid JSON with the right keys and types. It can't check the source range (needs context), can't check refused vs claims (fields compared to each other), and can't stop a max_tokens cutoff. Rule: constrain what the schema can say, validate the rest, retry on failure.
+- Why the schema text in the prompt was redundant once decoding was constrained:
+    Once Ollama forces the shape, the model can't produce anything else, so describing the schema in the prompt adds nothing. We tested it: same answers with and without it. It only cost extra tokens.
+- Who runs the tool, and why the assistant's tool-call message has to go back into `messages`:
+    The model only asks for a call (`tool_calls`). Our code runs the search and sends the result back as a `role: "tool"` message with the matching `tool_call_id`. The API is stateless, so the model's own tool-call message has to go back into `messages` too, or the tool result answers a question it never sees itself asking. A step cap (4) stops it searching forever.
+- Why the `final_answer` tool failed with qwen3 8B and two phases worked:
+    Making the answer a tool was too hard for an 8B model: it copied the schema itself into the arguments, and once typed the call as plain text. Splitting it worked: phase 1 uses tools only to search, phase 2 forces the answer with constrained decoding. Test a pattern on your model before building on it.
+- What the agent eval showed (19/28 and 3/4, q14 retrieval fixed, generation is the bottleneck, q01's gold label):
+    19/28 answerable (baseline 16-18) and 3/4 refusals (baseline 4/4, q03 regressed), so it's within noise, not proven better. Writing its own queries fixed q14's retrieval. 9 of 10 failures had the gold doc in their sources, so generation is now the problem, not retrieval. q01 passed using a doc that answers it but isn't labeled gold, so the gold label is too narrow.

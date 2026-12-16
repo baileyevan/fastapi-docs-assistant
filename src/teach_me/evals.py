@@ -15,6 +15,11 @@ from dotenv import load_dotenv
 
 from teach_me.rag import answer, format_sources
 
+import sys
+from teach_me.agent import run_agent, to_text
+
+USE_AGENT = "--agent" in sys.argv   # uv run python -m teach_me.evals --agent
+
 
 EVAL_FILE = Path("evals/questions.jsonl")
 
@@ -135,13 +140,19 @@ if __name__ == "__main__":
     print("\n id    kind        verdict      result")   # outside the misses loop: print once
     rows = []
     for q in questions:
-        text, results = answer(q["question"], model, emb, chunks)   # Ollama, free
-        g = grade(q["question"], text, results)                      # Haiku, cached
+        if USE_AGENT:
+            parsed, sources = run_agent(q["question"], model, emb, chunks)
+            text = to_text(parsed)
+            results = [(0.0, c) for c in sources]
+        else:
+            text, results = answer(q["question"], model, emb, chunks)
+        g = grade(q["question"], text, results)
         verdict = g["verdict"]
         kind = "answerable" if q["gold"] else "refusal"
         ok = passed(q, verdict)
-        rows.append({"id": q["id"], "kind": kind, "ok": ok, "raw": g["raw"]})   # keep raw for the reasons
-        print(f" {q['id']}   {kind:<10}  {verdict:<11}  {'PASS' if ok else 'fail'}")
+        rows.append({"id": q["id"], "kind": kind, "ok": ok, "raw": g["raw"]})
+        got_gold = hit(results, q["gold"]) if q["gold"] else None   # new
+        print(f" {q['id']}   {kind:<10}  {verdict:<11}  {'PASS' if ok else 'fail'}  gold_seen={got_gold}")   # replaces the old print
 
     # Pass rate per kind: answerable and refusal never share a denominator.
     for kind in ("answerable", "refusal"):

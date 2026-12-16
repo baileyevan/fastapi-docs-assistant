@@ -1430,6 +1430,7 @@ dependencies = [
     { name = "anthropic" },
     { name = "numpy" },
     { name = "openai" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "sentence-transformers" },
 ]
@@ -1439,6 +1440,7 @@ requires-dist = [
     { name = "anthropic", specifier = ">=2.20.0" },
     { name = "numpy", specifier = ">=2.5.5" },
     { name = "openai", specifier = ">=3.68.0" },
+    { name = "pydantic", specifier = ">=2.14.4" },
     { name = "python-dotenv", specifier = ">=1.2.4" },
     { name = "sentence-transformers", specifier = ">=6.3.0" },
 ]
